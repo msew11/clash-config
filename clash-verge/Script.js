@@ -145,8 +145,8 @@ function main(config) {
   for (const group of subscriptionGroups) {
     // 嵌套策略组用 proxies 引用，不把代理集合的节点展开到订阅组。
     const members = group.proxies || [];
-    if (!members.includes(CLAUDE_VPS_GROUP)) {
-      group.proxies = [...members, CLAUDE_VPS_GROUP];
+    if (members[0] !== CLAUDE_VPS_GROUP || members.lastIndexOf(CLAUDE_VPS_GROUP) !== 0) {
+      group.proxies = [CLAUDE_VPS_GROUP, ...members.filter(name => name !== CLAUDE_VPS_GROUP)];
     }
   }
 
