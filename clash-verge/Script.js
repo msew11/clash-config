@@ -5,6 +5,7 @@ const CUSTOM_RULES = [
 ];
 
 const CLAUDE_VPS_GROUP = "☀️ Claude-VPS";
+const CLAUDE_VPS_PROVIDER = "ClaudeVPS";
 const MEDIA_GROUP = "🌐 外网影音";
 
 // 分组规则：脚本自动补上 targetGroupName
@@ -21,7 +22,7 @@ const ROUTING_GROUPS = [
   {
     targetGroupName: MEDIA_GROUP,
     include: [],
-    exclude: [".*"],
+    exclude: [],
     fixedMembers: [CLAUDE_VPS_GROUP],
     rules: [
       "RULE-SET,Twitter",
@@ -31,7 +32,7 @@ const ROUTING_GROUPS = [
   },
   {
     targetGroupName: CLAUDE_VPS_GROUP,
-    provider: "ClaudeVPS",
+    provider: CLAUDE_VPS_PROVIDER,
     include: ["^(🇺🇸 )?VPS-Claude-(WG|Trojan)$"],
     exclude: [],
     fixedMembers: ["REJECT"],
@@ -55,38 +56,6 @@ function addTarget(rule, targetGroupName) {
     : rule;
 
   return `${base},${targetGroupName}${options ? options[0] : ""}`;
-}
-
-function findMediaGroups(groups) {
-  const parents = new Map(groups.map(group => [group.name, new Set()]));
-  parents.set(MEDIA_GROUP, new Set());
-  for (const group of groups) {
-    for (const member of group.proxies || []) {
-      parents.get(member)?.add(group);
-    }
-  }
-
-  // 排除直接或间接引用影音组的订阅组，避免形成循环。
-  const excluded = new Set([MEDIA_GROUP]);
-  for (const name of excluded) {
-    for (const parent of parents.get(name)) {
-      excluded.add(parent.name);
-    }
-  }
-
-  const available = groups.filter(group => !excluded.has(group.name));
-  // 主节点选择通常是多个手动选择组共用的成员；不能唯一识别时不猜。
-  const candidates = available.filter(group => {
-    if (group.type !== "select") return false;
-    let references = 0;
-    for (const parent of parents.get(group.name)) {
-      if (parent !== group && parent.type === "select" && ++references === 2) {
-        return true;
-      }
-    }
-    return false;
-  });
-  return (candidates.length === 1 ? candidates : available).map(group => group.name);
 }
 
 function main(config) {
@@ -157,7 +126,10 @@ function main(config) {
     }
 
     if (item.targetGroupName === MEDIA_GROUP) {
-      delete target.use;
+      // 显式选择代理集合，避免把自建 VPS 节点直接列进影音组。
+      target.use = Object.keys(config["proxy-providers"] || {})
+        .filter(name => name !== CLAUDE_VPS_PROVIDER)
+        .sort();
       delete target["include-all"];
       delete target["include-all-proxies"];
       delete target["include-all-providers"];
@@ -187,9 +159,6 @@ function main(config) {
   const oldRules = Array.isArray(config.rules)
     ? config.rules
     : [];
-  customGroups.find(group => group.name === MEDIA_GROUP).proxies.push(
-    ...findMediaGroups(subscriptionGroups)
-  );
 
   // 自定义组置顶，顺序与 ROUTING_GROUPS 一致。
   config["proxy-groups"] = customGroups.concat(subscriptionGroups);
