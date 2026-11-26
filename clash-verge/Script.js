@@ -4,6 +4,9 @@ const CUSTOM_RULES = [
   //"DOMAIN,ip.net.coffee,DIRECT"
 ];
 
+const CLAUDE_VPS_PROVIDER = "ClaudeVPS";
+const CLAUDE_VPS_NODES = "^(🇺🇸 )?VPS-Claude-(WG|Trojan)$";
+
 // 分组规则：脚本自动补上 targetGroupName
 const ROUTING_GROUPS = [
   {
@@ -29,8 +32,8 @@ const ROUTING_GROUPS = [
   },
   {
     targetGroupName: "☀️ Claude-VPS",
-    provider: "ClaudeVPS",
-    include: ["^(🇺🇸 )?VPS-Claude-(WG|Trojan)$"],
+    provider: CLAUDE_VPS_PROVIDER,
+    include: [CLAUDE_VPS_NODES],
     exclude: [],
     fixedMembers: ["REJECT"],
     // 此组域名查询经同一策略组连接 Cloudflare DoH。
@@ -63,27 +66,6 @@ function main(config) {
   const proxies = Array.isArray(config.proxies)
     ? config.proxies
     : [];
-  const providers = config["proxy-providers"];
-  const vpsProvider = providers && providers.ClaudeVPS;
-
-  const selection = groups.find(group => group.name === "🔰 选择节点");
-  if (selection && vpsProvider) {
-    // Mihomo 总把 proxies 放在 use 前面；将原成员按原顺序放进内联集合，
-    // 才能让 ClaudeVPS 的真实节点排在原成员前面，而非另建同名策略组。
-    const originalProvider = "SelectionOriginalNodes";
-    if (Array.isArray(selection.proxies) && selection.proxies.length) {
-      const byName = new Map(proxies.map(proxy => [proxy.name, proxy]));
-      const payload = selection.proxies.map(name => {
-        if (byName.has(name)) return byName.get(name);
-        if (name === "DIRECT") return {name: "DIRECT", type: "direct"};
-        throw new Error(`选择节点包含非静态成员，无法保持原顺序：${name}`);
-      });
-      providers[originalProvider] = {type: "inline", payload};
-      delete selection.proxies;
-    }
-    selection.use = ["ClaudeVPS", originalProvider,
-      ...(selection.use || []).filter(name => name !== "ClaudeVPS" && name !== originalProvider)];
-  }
 
   const customGroups = [];
 
@@ -160,10 +142,35 @@ function main(config) {
     }
   }
 
-  // 自定义组置顶，顺序与 ROUTING_GROUPS 一致
-  config["proxy-groups"] = customGroups.concat(
-    groups.filter(group => !customGroups.includes(group))
-  );
+  const subscriptionGroups = groups.filter(group => !customGroups.includes(group));
+  if (config["proxy-providers"]?.[CLAUDE_VPS_PROVIDER]) {
+    for (const group of subscriptionGroups) {
+      // 已启用全部代理集合的组会自动引入 ClaudeVPS。
+      if (!group["include-all"] && !group["include-all-providers"]) {
+        const use = group.use || [];
+        if (!use.includes(CLAUDE_VPS_PROVIDER)) {
+          group.use = [...use, CLAUDE_VPS_PROVIDER];
+        }
+      }
+
+      // 保留机场的名称筛选，只给 VPS 节点开例外。
+      if (group.filter) {
+        const patterns = group.filter.split("`");
+        if (!patterns.includes(CLAUDE_VPS_NODES)) {
+          group.filter += "`" + CLAUDE_VPS_NODES;
+        }
+      }
+      if (group["exclude-filter"]) {
+        const guard = `\\A(?!${CLAUDE_VPS_NODES})[\\s\\S]*?`;
+        group["exclude-filter"] = group["exclude-filter"].split("`").map(
+          pattern => pattern.startsWith(guard) ? pattern : `${guard}(?:${pattern})`
+        ).join("`");
+      }
+    }
+  }
+
+  // 自定义组置顶，顺序与 ROUTING_GROUPS 一致。
+  config["proxy-groups"] = customGroups.concat(subscriptionGroups);
 
   // 固定规则 → 分组规则 → 订阅原有规则
   const oldRules = Array.isArray(config.rules)

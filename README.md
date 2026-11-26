@@ -11,7 +11,7 @@ shadowrocket/
   claude-vps.conf                 # 完整定制配置，自定义路由与 Clash 脚本对齐
 clash-verge/
   Merge.template.yaml             # 当前全局扩展配置，真实订阅地址已替换
-  Script.js                       # 当前全局扩展脚本，逐字节复制
+  Script.js                       # 在此维护的全局扩展脚本
 ```
 
 Clash 扩展和小火箭默认配置是复制时的快照，不会自动跟随本机活动配置变化；小火箭定制配置在此维护。本目录现为两份小火箭配置的维护位置，原 `D:\proj\claude-env\` 下副本已删除。本次没有修改活动配置、重启客户端或推送 GitHub。
@@ -32,6 +32,8 @@ Clash 扩展和小火箭默认配置是复制时的快照，不会自动跟随�
 来源是当前 Clash Verge Rev 2.5.10 数据目录中的 `profiles/Merge.yaml`、`profiles/Script.js`；配置索引分别标记为全局 `merge` 和 `script`。
 
 脚本中的 Claude 策略组名为 `☀️ Claude-VPS`，对应的 DNS 地址与名称判断保持一致。
+
+配置中有 `ClaudeVPS` 代理集合时，脚本将它加入订阅原有的所有策略组，不改动脚本自定义的三组。原有成员顺序保留，VPS 不再强制排在 `🔰 选择节点` 第一位；已启用全部代理集合的组自动纳入。名称筛选会放行 `VPS-Claude-WG` 和 `VPS-Claude-Trojan`（含可选 `🇺🇸 ` 前缀），原有协议类型限制仍生效。
 
 `🌐 外网影音` 用于 Twitter（含 X）、YouTube、Twitch，规则优先于 Google 等通用规则。组内第一项为 `☀️ Claude-VPS`，其后包含全部静态代理，并通过 `include-all-providers` 引入全部代理集合的节点；可在客户端手动选择出站。首次未保存选择时默认使用第一项，而 `☀️ Claude-VPS` 初始为 REJECT，需先选择可用 VPS，或直接在 `🌐 外网影音` 中选择其他节点。
 
