@@ -5,6 +5,7 @@ const CUSTOM_RULES = [
 ];
 
 const CLAUDE_VPS_GROUP = "☀️ Claude-VPS";
+const MEDIA_GROUP = "🌐 外网影音";
 
 // 分组规则：脚本自动补上 targetGroupName
 const ROUTING_GROUPS = [
@@ -18,11 +19,10 @@ const ROUTING_GROUPS = [
     ]
   },
   {
-    targetGroupName: "🌐 外网影音",
+    targetGroupName: MEDIA_GROUP,
     include: [],
-    exclude: [],
+    exclude: [".*"],
     fixedMembers: [CLAUDE_VPS_GROUP],
-    includeAllProviders: true,
     rules: [
       "RULE-SET,Twitter",
       "RULE-SET,YouTube",
@@ -55,6 +55,26 @@ function addTarget(rule, targetGroupName) {
     : rule;
 
   return `${base},${targetGroupName}${options ? options[0] : ""}`;
+}
+
+// MATCH 是订阅的兜底规则；只引用其指向的订阅组，不猜组名。
+function findDefaultGroup(rules, groups) {
+  const match = rules.find(rule => /^\s*MATCH\s*,/i.test(rule));
+  if (!match) return;
+
+  const name = match.split(",", 3)[1].trim();
+  const byName = new Map(groups.map(group => [group.name, group]));
+  if (!byName.has(name)) return;
+
+  // 如果兜底组已经直接或间接引用影音组，不能再让影音组引用它。
+  const pending = new Set([name]);
+  for (const current of pending) {
+    for (const member of byName.get(current).proxies || []) {
+      if (member === MEDIA_GROUP) return;
+      if (byName.has(member)) pending.add(member);
+    }
+  }
+  return name;
 }
 
 function main(config) {
@@ -124,8 +144,11 @@ function main(config) {
       target.filter = item.include[0];
     }
 
-    if (item.includeAllProviders) {
-      target["include-all-providers"] = true;
+    if (item.targetGroupName === MEDIA_GROUP) {
+      delete target.use;
+      delete target["include-all"];
+      delete target["include-all-proxies"];
+      delete target["include-all-providers"];
     }
 
     if (!customGroups.includes(target)) {
@@ -149,14 +172,18 @@ function main(config) {
     group.proxies = members;
   }
 
+  const oldRules = Array.isArray(config.rules)
+    ? config.rules
+    : [];
+  const defaultGroup = findDefaultGroup(oldRules, subscriptionGroups);
+  if (defaultGroup) {
+    customGroups.find(group => group.name === MEDIA_GROUP).proxies.push(defaultGroup);
+  }
+
   // 自定义组置顶，顺序与 ROUTING_GROUPS 一致。
   config["proxy-groups"] = customGroups.concat(subscriptionGroups);
 
   // 固定规则 → 分组规则 → 订阅原有规则
-  const oldRules = Array.isArray(config.rules)
-    ? config.rules
-    : [];
-
   config.rules = rulesToPrepend.concat(
     oldRules.filter(rule =>
       !rulesToPrepend.includes(rule) &&
