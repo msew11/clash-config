@@ -57,24 +57,36 @@ function addTarget(rule, targetGroupName) {
   return `${base},${targetGroupName}${options ? options[0] : ""}`;
 }
 
-// MATCH 是订阅的兜底规则；只引用其指向的订阅组，不猜组名。
-function findDefaultGroup(rules, groups) {
-  const match = rules.find(rule => /^\s*MATCH\s*,/i.test(rule));
-  if (!match) return;
-
-  const name = match.split(",", 3)[1].trim();
-  const byName = new Map(groups.map(group => [group.name, group]));
-  if (!byName.has(name)) return;
-
-  // 如果兜底组已经直接或间接引用影音组，不能再让影音组引用它。
-  const pending = new Set([name]);
-  for (const current of pending) {
-    for (const member of byName.get(current).proxies || []) {
-      if (member === MEDIA_GROUP) return;
-      if (byName.has(member)) pending.add(member);
+function findMediaGroups(groups) {
+  const parents = new Map(groups.map(group => [group.name, new Set()]));
+  parents.set(MEDIA_GROUP, new Set());
+  for (const group of groups) {
+    for (const member of group.proxies || []) {
+      parents.get(member)?.add(group);
     }
   }
-  return name;
+
+  // 排除直接或间接引用影音组的订阅组，避免形成循环。
+  const excluded = new Set([MEDIA_GROUP]);
+  for (const name of excluded) {
+    for (const parent of parents.get(name)) {
+      excluded.add(parent.name);
+    }
+  }
+
+  const available = groups.filter(group => !excluded.has(group.name));
+  // 主节点选择通常是多个手动选择组共用的成员；不能唯一识别时不猜。
+  const candidates = available.filter(group => {
+    if (group.type !== "select") return false;
+    let references = 0;
+    for (const parent of parents.get(group.name)) {
+      if (parent !== group && parent.type === "select" && ++references === 2) {
+        return true;
+      }
+    }
+    return false;
+  });
+  return (candidates.length === 1 ? candidates : available).map(group => group.name);
 }
 
 function main(config) {
@@ -175,10 +187,9 @@ function main(config) {
   const oldRules = Array.isArray(config.rules)
     ? config.rules
     : [];
-  const defaultGroup = findDefaultGroup(oldRules, subscriptionGroups);
-  if (defaultGroup) {
-    customGroups.find(group => group.name === MEDIA_GROUP).proxies.push(defaultGroup);
-  }
+  customGroups.find(group => group.name === MEDIA_GROUP).proxies.push(
+    ...findMediaGroups(subscriptionGroups)
+  );
 
   // 自定义组置顶，顺序与 ROUTING_GROUPS 一致。
   config["proxy-groups"] = customGroups.concat(subscriptionGroups);
