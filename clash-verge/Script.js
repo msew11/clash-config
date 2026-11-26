@@ -58,6 +58,25 @@ function addTarget(rule, targetGroupName) {
   return `${base},${targetGroupName}${options ? options[0] : ""}`;
 }
 
+function findAutoGroup(groups) {
+  // 地区测速组也是 url-test，不能仅凭类型当成全局自动选择。
+  const autoName = /^[^\p{L}\p{N}]*(?:自动选择|自動選擇|auto(?:[ -]?select)?)[^\p{L}\p{N}]*$/iu;
+  const byName = new Map(groups.map(group => [group.name, group]));
+  return groups.find(group => {
+    if (group.type !== "url-test" || !autoName.test(group.name)) return false;
+
+    // 跳过直接或间接引用影音组的候选，避免形成循环。
+    const pending = new Set([group.name]);
+    for (const name of pending) {
+      for (const member of byName.get(name).proxies || []) {
+        if (member === MEDIA_GROUP) return false;
+        if (byName.has(member)) pending.add(member);
+      }
+    }
+    return true;
+  });
+}
+
 function main(config) {
   const groups = Array.isArray(config["proxy-groups"])
     ? config["proxy-groups"]
@@ -154,6 +173,11 @@ function main(config) {
     const members = (group.proxies || []).filter(name => name !== CLAUDE_VPS_GROUP);
     members.splice(1, 0, CLAUDE_VPS_GROUP);
     group.proxies = members;
+  }
+
+  const autoGroup = findAutoGroup(subscriptionGroups);
+  if (autoGroup) {
+    customGroups.find(group => group.name === MEDIA_GROUP).proxies.splice(1, 0, autoGroup.name);
   }
 
   const oldRules = Array.isArray(config.rules)

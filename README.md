@@ -35,7 +35,7 @@ Clash 扩展和小火箭默认配置是复制时的快照，不会自动跟随�
 
 脚本将 `☀️ Claude-VPS` 插到订阅原有每个策略组的第二个显式成员位置，保留原本的第一项。选中它就使用该组当前选定的出口，不会把 `ClaudeVPS` 集合的节点逐个加入订阅组；订阅已有的代理集合、筛选和其余成员的相对顺序不变。脚本自定义的三组保持原样。原本没有显式成员的组会把它放在第一位，因为 Clash 将显式成员排在代理集合的节点前面。
 
-`🌐 外网影音` 用于 Twitter（含 X）、YouTube、Twitch。第一项仍为 `☀️ Claude-VPS`，后面列出全部静态节点，以及除自建 `ClaudeVPS` 之外的所有代理集合中的节点。不再自动加入其他订阅策略组；自建 VPS 节点仍可通过 `☀️ Claude-VPS` 选择。
+`🌐 外网影音` 用于 Twitter（含 X）、YouTube、Twitch。第一项仍为 `☀️ Claude-VPS`；如果订阅提供名为「自动选择」「自動選擇」或 `Auto` / `Auto Select` 的测速组（允许图标前缀），且引用不会形成循环，就将它放在第二项。其余是全部静态节点和除自建 `ClaudeVPS` 之外的代理集合节点。自建 VPS 节点仍可通过 `☀️ Claude-VPS` 选择。
 
 Merge 已包含 [Twitter](https://github.com/blackmatrix7/ios_rule_script/blob/master/rule/Clash/Twitter/Twitter.list)、[YouTube](https://github.com/blackmatrix7/ios_rule_script/blob/master/rule/Clash/YouTube/YouTube.list)、[Twitch](https://github.com/blackmatrix7/ios_rule_script/blob/master/rule/Clash/Twitch/Twitch.list) 三个规则集，均采用 classical/text 格式，每 86400 秒更新。小火箭定制配置引用相同的三个规则集；客户端活动配置需另行更新。
 
