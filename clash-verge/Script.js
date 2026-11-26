@@ -144,10 +144,9 @@ function main(config) {
   const subscriptionGroups = groups.filter(group => !customGroups.includes(group));
   for (const group of subscriptionGroups) {
     // 嵌套策略组用 proxies 引用，不把代理集合的节点展开到订阅组。
-    const members = group.proxies || [];
-    if (members[0] !== CLAUDE_VPS_GROUP || members.lastIndexOf(CLAUDE_VPS_GROUP) !== 0) {
-      group.proxies = [CLAUDE_VPS_GROUP, ...members.filter(name => name !== CLAUDE_VPS_GROUP)];
-    }
+    const members = (group.proxies || []).filter(name => name !== CLAUDE_VPS_GROUP);
+    members.splice(1, 0, CLAUDE_VPS_GROUP);
+    group.proxies = members;
   }
 
   // 自定义组置顶，顺序与 ROUTING_GROUPS 一致。
