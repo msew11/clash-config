@@ -1,4 +1,4 @@
-# Profile Enhancement Merge Template for Clash Verge
+# 通过符号链接作为 Clash Verge 全局覆写；真实订阅地址只保存在 Windows 用户变量中。
 
 profile:
   store-selected: true
@@ -21,6 +21,7 @@ dns:
   - localhost.ptlogin2.qq.com
   - '*.msftncsi.com'
   - www.msftconnecttest.com
+  - rule-set:PrivateFakeIP
   fake-ip-filter-mode: blacklist
   fake-ip-range: 198.18.0.1/16
   fake-ip-range6: 2001:2::0/64
@@ -49,6 +50,16 @@ dns:
   - https://dns.alidns.com/dns-query
 
 rule-providers:
+  PrivateFakeIP:
+    type: file
+    behavior: domain
+    format: text
+    path: ./ruleset/PrivateFakeIP.list
+  PrivateDirect:
+    type: file
+    behavior: classical
+    format: text
+    path: ./ruleset/PrivateDirect.list
   Claude:
     type: http
     behavior: classical
@@ -113,3 +124,18 @@ rule-providers:
     url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Loon/Cloudflare/Cloudflare.list
     path: ./ruleset/Cloudflare.list
 
+proxy-providers:
+  ClaudeVPS:
+    type: http
+    url: http://127.0.0.1:8765/providers/ClaudeVPS.yaml
+    path: ./proxy_providers/ClaudeVPS.yaml
+    interval: 3600
+    proxy: DIRECT
+    health-check:
+      enable: true
+      url: https://www.gstatic.com/generate_204
+      interval: 600
+      timeout: 8000
+      lazy: true
+    override:
+      ip-version: ipv4
