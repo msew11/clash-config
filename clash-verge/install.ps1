@@ -5,8 +5,6 @@ $data = Join-Path $env:APPDATA 'io.github.clash-verge-rev.clash-verge-rev'
 $pairs = [ordered]@{
     'profiles/Merge.yaml'        = 'profile-merge.yaml'
     'profiles/Script.js'        = 'profile-routing.js'
-    'ruleset/PrivateFakeIP.list' = 'PrivateFakeIP.list'
-    'ruleset/PrivateDirect.list' = 'PrivateDirect.list'
 }
 if (Test-Path -LiteralPath (Join-Path $data 'clash-config.local.json')) {
     throw '检测到旧版专属扩展部署。请先恢复其迁移备份，避免全局和专属脚本同时生效。'
@@ -29,6 +27,27 @@ foreach ($relativePath in $pairs.Keys) {
     } else {
         $pending[$relativePath] = $source
     }
+}
+
+$privateRules = [ordered]@{}
+foreach ($name in 'PrivateFakeIP.list', 'PrivateDirect.list') {
+    $repoFile = Join-Path $PSScriptRoot $name
+    $localFile = Join-Path $data "ruleset/$name"
+    $repoItem = Get-Item -LiteralPath $repoFile -ErrorAction SilentlyContinue
+    $localItem = Get-Item -LiteralPath $localFile -ErrorAction SilentlyContinue
+    if ($repoItem.LinkType -eq 'SymbolicLink' -and $repoItem.LinkTarget -eq $localFile -and
+        $localItem -and -not $localItem.LinkType -and -not $localItem.PSIsContainer) {
+        continue
+    }
+    if (-not $repoItem -or $repoItem.PSIsContainer -or $repoItem.LinkType) {
+        throw "请在仓库目录放置私有规则文件：$repoFile"
+    }
+    if ($localItem -and ($localItem.PSIsContainer -or
+        ($localItem.LinkType -and ($localItem.LinkType -ne 'SymbolicLink' -or $localItem.LinkTarget -ne $repoFile)) -or
+        (-not $localItem.LinkType -and (Get-FileHash -LiteralPath $localFile).Hash -ne (Get-FileHash -LiteralPath $repoFile).Hash))) {
+        throw "不覆盖不同的本机规则：$localFile"
+    }
+    $privateRules[$repoFile] = $localFile
 }
 
 function Test-Relay {
@@ -67,6 +86,25 @@ if ($pending.Contains('profiles/Merge.yaml')) {
         $null = Invoke-WebRequest 'http://127.0.0.1:8765/providers/ClaudeVPS.yaml' -NoProxy -TimeoutSec 20
     } catch {
         throw '本机节点转发已启动，但无法读取上游。请检查 PowerToys 的 CLAUDE_VPS_URL 及网络。'
+    }
+}
+
+foreach ($repoFile in $privateRules.Keys) {
+    $localFile = $privateRules[$repoFile]
+    $localDir = Split-Path -Parent $localFile
+    New-Item -ItemType Directory -Path $localDir -Force | Out-Null
+    $suffix = '.' + [guid]::NewGuid() + '.tmp'
+    $stagedLink = $repoFile + $suffix
+    $stagedFile = $localFile + $suffix
+    try {
+        New-Item -ItemType SymbolicLink -Path $stagedLink -Target $localFile | Out-Null
+        [IO.File]::Copy($repoFile, $stagedFile)
+        # Replace the old link itself; the service needs a real file under its data directory.
+        [IO.File]::Move($stagedFile, $localFile, $true)
+        [IO.File]::Move($stagedLink, $repoFile, $true)
+    } finally {
+        [IO.File]::Delete($stagedLink)
+        [IO.File]::Delete($stagedFile)
     }
 }
 
@@ -109,4 +147,4 @@ $shortcut.TargetPath = $pythonw
 $shortcut.Arguments = $arguments
 $shortcut.WorkingDirectory = $PSScriptRoot
 $shortcut.Save()
-Write-Host '全局扩展和私有规则已链接到仓库目录；本机节点转发已启动并加入登录启动项。'
+Write-Host '全局扩展、私有规则及登录启动项已配置。'

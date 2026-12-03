@@ -49,7 +49,7 @@ Mihomo 的 `ClaudeVPS` 集合只请求 `http://127.0.0.1:8765/providers/ClaudeVP
 
 ### 本机私有规则
 
-安装前，在本地 `clash-verge/` 目录放好以下两份 UTF-8 文件，Git 会忽略它们。`install.ps1` 把 Clash Verge 数据目录 `ruleset/` 下的同名文件链接到这两份文件；若已有旧文件，安装会先备份。换机器时，用私有渠道复制这两份文件，不要提交到 Git。
+安装前，在本地 `clash-verge/` 放好两份 UTF-8 私有规则文件。安装器把实体文件放在 Clash Verge 数据目录 `ruleset/`，从仓库目录建立同名链接。Git 忽略这两项；换机器时用私有渠道复制文件内容。
 
 新机器请按 [Clash Verge Rev 部署说明](clash-verge/README.md) 准备依赖、私有文件和环境变量。
 
