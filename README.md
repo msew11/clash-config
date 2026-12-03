@@ -10,11 +10,15 @@ shadowrocket/
   default.conf                    # 原始默认配置，逐字节复制
   claude-vps.conf                 # 完整定制配置，自定义路由与 Clash 脚本对齐
 clash-verge/
-  Merge.template.yaml             # 当前全局扩展配置，真实订阅地址已替换
-  Script.js                       # 在此维护的全局扩展脚本
+  install.ps1                     # 安装全局符号链接和用户登录启动项
+  profile-merge.yaml              # 全局覆写，ClaudeVPS 指向本机转发地址
+  profile-routing.js              # 全局策略组、分流和 DNS 逻辑
+  provider-relay.py               # 把 PowerToys 管理的订阅提供给本机 Mihomo
+  PrivateFakeIP.list              # 本机私有 DNS 排除名单，Git 忽略
+  PrivateDirect.list              # 本机私有直连规则，Git 忽略
 ```
 
-Clash 扩展和小火箭默认配置是复制时的快照，不会自动跟随本机活动配置变化；小火箭定制配置在此维护。本目录现为两份小火箭配置的维护位置，原 `D:\proj\claude-env\` 下副本已删除。本次没有修改活动配置、重启客户端或推送 GitHub。
+小火箭默认配置是原始快照，定制配置在此维护。Clash Verge 的全局扩展从仓库本地检出目录直接读取。
 
 ## Shadowrocket
 
@@ -29,42 +33,38 @@ Clash 扩展和小火箭默认配置是复制时的快照，不会自动跟随�
 
 ## Clash Verge Rev
 
-来源是当前 Clash Verge Rev 2.5.10 数据目录中的 `profiles/Merge.yaml`、`profiles/Script.js`；配置索引分别标记为全局 `merge` 和 `script`。
+保留现有订阅和原地址，不绑定任何机场。`install.ps1` 把 Verge 的 `profiles/Merge.yaml` 和 `profiles/Script.js` 链接到仓库文件，不改订阅索引。脚本会启动本机节点转发，并加入 Windows 用户登录启动项，不用计划任务。
 
-脚本中的 Claude 策略组名为 `☀️ Claude-VPS`，对应的 DNS 地址与名称判断保持一致。
+### 安装与更新
 
-脚本将 `☀️ Claude-VPS` 插到订阅原有每个策略组的第二个显式成员位置，保留原本的第一项。选中它就使用该组当前选定的出口，不会把 `ClaudeVPS` 集合的节点逐个加入订阅组；订阅已有的代理集合、筛选和其余成员的相对顺序不变。脚本自定义的三组保持原样。原本没有显式成员的组会把它放在第一位，因为 Clash 将显式成员排在代理集合的节点前面。
+1. 在 **PowerToys → 环境变量**的用户变量（或正在生效的配置文件）里设置 `CLAUDE_VPS_URL`，内容为 `ClaudeVPS` 的 HTTPS 订阅地址。
+2. 安装 Python 和 PowerShell 7。在仓库根目录运行 `pwsh -NoProfile -File .\clash-verge\install.ps1`。创建符号链接需要 Windows 开发者模式或相应权限。安装前会备份现有两份全局扩展；旧版专属扩展部署用户先按原迁移备份回退，避免两套脚本同时运行。
+3. 以后直接编辑仓库或 `git pull`，再点订阅页右上角「重新激活订阅」，从现有订阅重建配置，不用等机场下载成功。点全局扩展卡片也会看到链接目标的内容；建议只查看，在仓库里编辑，不通过客户端保存。
 
-`🌐 外网影音` 用于 Twitter（含 X）、YouTube、Twitch。第一项仍为 `☀️ Claude-VPS`；如果订阅提供名为「自动选择」「自動選擇」或 `Auto` / `Auto Select` 的测速组（允许图标前缀），且引用不会形成循环，就将它放在第二项。其余是全部静态节点和除自建 `ClaudeVPS` 之外的代理集合节点。自建 VPS 节点仍可通过 `☀️ Claude-VPS` 选择。
+Mihomo 的 `ClaudeVPS` 集合只请求 `http://127.0.0.1:8765/providers/ClaudeVPS.yaml`。服务在每次请求时读取 PowerToys 生效的用户变量，不记录真实地址；换 URL 后，等节点集合下次更新，或在代理集合里手动刷新，不需重启服务。右上角的订阅刷新与节点集合刷新是两回事。
 
-Merge 已包含 [Twitter](https://github.com/blackmatrix7/ios_rule_script/blob/master/rule/Clash/Twitter/Twitter.list)、[YouTube](https://github.com/blackmatrix7/ios_rule_script/blob/master/rule/Clash/YouTube/YouTube.list)、[Twitch](https://github.com/blackmatrix7/ios_rule_script/blob/master/rule/Clash/Twitch/Twitch.list) 三个规则集，均采用 classical/text 格式，每 86400 秒更新。小火箭定制配置引用相同的三个规则集；客户端活动配置需另行更新。
+如要撤回，从托盘退出 Verge，移除两条**链接**而不是仓库文件，把数据目录 `clash-config-global-backup-*` 中的 `Merge.yaml`、`Script.js` 恢复到 `profiles/`，并移除用户 Startup 中的 `Clash Config Provider Relay.lnk`、停止本机转发。旧备份可能含真实链接，不要上传。
 
-### 敏感数据
+`☀️ Claude-VPS` 绑定 `ClaudeVPS` 集合；`🌐 外网影音` 优先显示该组，可用时其次显示机场的自动选择组。`ip.net.coffee` 优先走直连。
 
-`Merge.template.yaml` 与源配置仅有一处语义差异：`proxy-providers.ClaudeVPS.url` 已替换为 `.invalid` 示例地址。它是脱敏模板，不能不经修改直接用于真实订阅。
+### 本机私有规则
 
-真实订阅地址只能在本机私有配置中填写，不得提交到本仓库。未复制完整运行配置、节点订阅缓存或机场配置。不要用现有完整 Merge 覆盖模板后提交。
+安装前，在本地 `clash-verge/` 放好两份 UTF-8 私有规则文件。安装器把实体文件放在 Clash Verge 数据目录 `ruleset/`，从仓库目录建立同名链接。Git 忽略这两项；换机器时用私有渠道复制文件内容。
 
-### URL 导入边界
+新机器请按 [Clash Verge Rev 部署说明](clash-verge/README.md) 准备依赖、私有文件和环境变量。
 
-- 普通订阅 URL 导入与全局扩展是不同入口。2.5.10 的订阅新建表单只提供 remote/local 配置类型，不会把这两个文件自动安装为全局 merge/script。
-- 发布到 GitHub 后，这两个文件可以通过 Raw URL 下载；下载并不等于安装全局扩展，也不意味着自动更新。
-- 保守的安装方式：下载文件，把模板中的订阅地址只在本地补齐，再分别将内容放进“全局扩展配置”和“全局扩展脚本”编辑器。修改前备份现有全局扩展；本次没有执行安装。
-- 不要将 `Merge.template.yaml` 当成机场完整订阅导入，也不要将 JavaScript URL 当成 YAML 订阅导入。
-- 官方脚本环境不支持网络/文件 IO，不能靠一段全局脚本自行下载和执行远程脚本。若以后需要 URL 自动同步，需要单独设计客户端外部同步流程；本次不包含该功能。
+- `PrivateFakeIP.list`：每行一个精确匹配的域名，不使用 fake IP。
+- `PrivateDirect.list`：每行一条 `DOMAIN,域名` 或 `DOMAIN-SUFFIX,域名`，不写 `DIRECT`；脚本统一指定直连。
 
-参考：
-- https://www.clashverge.dev/guide/profile.html
-- https://www.clashverge.dev/guide/script.html
-- https://github.com/clash-verge-rev/clash-verge-rev/blob/v2.5.10/src/components/profile/profile-viewer.tsx
+修改这些文件后，在订阅页点「重新激活订阅」。
 
-## 自定义分流已对齐
+## Clash Verge 与 Shadowrocket 的分流
 
-以 `clash-verge/Script.js` 执行生成的规则顺序及 `Merge.template.yaml` 的规则集 URL 为准，`shadowrocket/claude-vps.conf` 的置顶规则为：
+Clash Verge 使用 MagicRule 的 Mihomo YAML；Shadowrocket 直接使用 MagicRule 的 8 份原生 `.list`，不再维护转换快照。Google Play 由 Google 规则覆盖，不单独分流。`shadowrocket/claude-vps.conf` 的置顶规则为：
 
 1. `niumatoken.com`、`niumacode.cc` → `🐎 牛马`。
 2. Twitter、YouTube、Twitch 三个远程规则集 → `🌐 外网影音`，优先于后面的 Google 等通用规则。
-3. Claude、OpenAI、Gemini、Google、GitHub 五个远程规则集，保持与 Clash 相同的顺序及 URL → 小火箭现有 `Claude-VPS` 组（Clash 中名为 `☀️ Claude-VPS`）。
+3. Claude、OpenAI、Gemini、Google、GitHub → 小火箭现有 `Claude-VPS` 组（Clash 中名为 `☀️ Claude-VPS`）。
 
 VPS 节点筛选也接受 Clash 脚本支持的可选 `🇺🇸 ` 名称前缀；小火箭仍默认 REJECT，需手动选节点。其后保留原版默认规则，不迁移机场专属组或兜底配置。
 
@@ -72,12 +72,6 @@ VPS 节点筛选也接受 Clash 脚本支持的可选 `🇺🇸 ` 名称前缀�
 
 ## 历史快照验证
 
-- `default.conf` 原始基线保持不变，`Script.js` 与复制时的活动源文件逐字节一致。
-- `Merge.template.yaml` 可解析为 YAML；与源文件结构比较，只有上述订阅 URL 发生变化。
-- 四份配置副本不包含源订阅 URL 或该订阅主机名。
-- 用 Node 执行脚本的内存样例，检查 ClaudeVPS provider 绑定、REJECT 成员、Claude/OpenAI 路由、DNS 策略和原有兜底规则保留。
-- 执行 Clash `main()` 并将规则集名映射为 Merge 中的 URL，确认小火箭前 11 条自定义规则与执行结果逐条、按顺序一致；后续全部原版规则及其余基线节保持不变。
-- 检查 `ip.net.coffee`、Apple、gpt 和牛马域名的规则优先级，以及带/不带美国旗帜的 VPS 节点名筛选、机场名称排除。
-- 未在 Clash Verge 的脚本引擎重新运行或应用配置；Node 冒烟不等于客户端端到端验收。未验证远程 URL，因为尚未发布。
+- 两端保留相同的分组规则顺序；本机专属规则、Clash 的 DNS 策略和机场策略组不迁入手机。
 
 当前影音分流另做静态配置与远程规则匹配检查；手机上的导入、分组排序、手动选择及实际出口仍需在 Shadowrocket 中验证。

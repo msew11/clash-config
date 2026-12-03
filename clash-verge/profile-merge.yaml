@@ -1,0 +1,141 @@
+# 通过符号链接作为 Clash Verge 全局覆写；真实订阅地址只保存在 Windows 用户变量中。
+
+profile:
+  store-selected: true
+
+dns:
+  use-system-hosts: false
+  default-nameserver:
+  - 223.6.6.6
+  - 8.8.8.8
+  enable: true
+  enhanced-mode: fake-ip
+  fake-ip-filter:
+  - '*.lan'
+  - '*.local'
+  - '*.arpa'
+  - 'time.*.com'
+  - 'ntp.*.com'
+  - 'time.*.com'
+  - '+.market.xiaomi.com'
+  - localhost.ptlogin2.qq.com
+  - '*.msftncsi.com'
+  - www.msftconnecttest.com
+  - rule-set:PrivateFakeIP
+  fake-ip-filter-mode: blacklist
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-range6: 2001:2::0/64
+  fallback:
+  - https://dns.alidns.com/dns-query
+  - https://dns.google/dns-query
+  - https://cloudflare-dns.com/dns-query
+  fallback-filter:
+    domain:
+    - +.google.com
+    - +.facebook.com
+    - +.youtube.com
+    geoip: true
+    geoip-code: CN
+    ipcidr:
+    - 240.0.0.0/4
+    - 0.0.0.0/32
+  ipv6: true
+  listen: :53
+  nameserver:
+  - 8.8.8.8
+  - https://doh.pub/dns-query
+  - https://dns.alidns.com/dns-query
+  proxy-server-nameserver:
+  - https://doh.pub/dns-query
+  - https://dns.alidns.com/dns-query
+
+rule-providers:
+  PrivateFakeIP:
+    type: file
+    behavior: domain
+    format: text
+    path: ./ruleset/PrivateFakeIP.list
+  PrivateDirect:
+    type: file
+    behavior: classical
+    format: text
+    path: ./ruleset/PrivateDirect.list
+  Claude:
+    type: http
+    behavior: classical
+    format: yaml
+    interval: 86400
+    url: https://magicrule.pages.dev/data/_shared/artifacts/Anthropic_classical_e8dc18b70475045a.yaml
+    path: ./ruleset/Claude.yaml
+  OpenAI:
+    type: http
+    behavior: classical
+    format: yaml
+    interval: 86400
+    url: https://magicrule.pages.dev/data/_shared/artifacts/OpenAI_classical_cda01886e7b2ee62.yaml
+    path: ./ruleset/OpenAI.yaml
+  Gemini:
+    type: http
+    behavior: classical
+    format: yaml
+    interval: 86400
+    url: https://magicrule.pages.dev/data/_shared/artifacts/Gemini_classical_5cce94bda31ad8d5.yaml
+    path: ./ruleset/Gemini.yaml
+  Google:
+    type: http
+    behavior: classical
+    format: yaml
+    interval: 86400
+    url: https://magicrule.pages.dev/data/_shared/artifacts/Google_classical_fe2edb12daf1b32f.yaml
+    path: ./ruleset/Google.yaml
+  GitHub:
+    type: http
+    behavior: classical
+    format: yaml
+    interval: 86400
+    url: https://magicrule.pages.dev/data/_shared/artifacts/GitHub_classical_66f5a463ca33f147.yaml
+    path: ./ruleset/GitHub.yaml
+  Twitter:
+    type: http
+    behavior: classical
+    format: yaml
+    interval: 86400
+    url: https://magicrule.pages.dev/data/_shared/artifacts/Twitter_classical_d405159ccf6c8682.yaml
+    path: ./ruleset/Twitter.yaml
+  YouTube:
+    type: http
+    behavior: classical
+    format: yaml
+    interval: 86400
+    url: https://magicrule.pages.dev/data/_shared/artifacts/YouTube_classical_59b6d0fe3b15c19e.yaml
+    path: ./ruleset/YouTube.yaml
+  Twitch:
+    type: http
+    behavior: classical
+    format: yaml
+    interval: 86400
+    url: https://magicrule.pages.dev/data/_shared/artifacts/Twitch_classical_eb9925a7faea684e.yaml
+    path: ./ruleset/Twitch.yaml
+  Cloudflare:
+    type: http
+    behavior: classical
+    format: yaml
+    interval: 86400
+    url: https://magicrule.pages.dev/data/_shared/artifacts/Cloudflare_classical_896dbe0a45adbef2.yaml
+    path: ./ruleset/Cloudflare.yaml
+
+proxy-providers:
+  ClaudeVPS:
+    type: http
+    url: http://127.0.0.1:8765/providers/ClaudeVPS.yaml
+    path: ./proxy_providers/ClaudeVPS.yaml
+    interval: 3600
+    proxy: DIRECT
+    health-check:
+      enable: true
+      url: https://www.gstatic.com/generate_204
+      interval: 600
+      timeout: 8000
+      lazy: true
+    override:
+      ip-version: ipv4

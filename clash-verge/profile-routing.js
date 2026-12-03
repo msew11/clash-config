@@ -1,7 +1,8 @@
 // 固定规则：直接写完整的目标策略
 // 优先于下面各组的规则
 const CUSTOM_RULES = [
-  //"DOMAIN,ip.net.coffee,DIRECT"
+  "DOMAIN,ip.net.coffee,DIRECT",
+  "RULE-SET,PrivateDirect,DIRECT"
 ];
 
 const CLAUDE_VPS_GROUP = "☀️ Claude-VPS";
@@ -85,7 +86,6 @@ function main(config) {
   const proxies = Array.isArray(config.proxies)
     ? config.proxies
     : [];
-
   const customGroups = [];
 
   // 每次执行都创建新数组，避免修改外面的 CUSTOM_RULES
@@ -183,11 +183,11 @@ function main(config) {
   const oldRules = Array.isArray(config.rules)
     ? config.rules
     : [];
-
   // 自定义组置顶，顺序与 ROUTING_GROUPS 一致。
   config["proxy-groups"] = customGroups.concat(subscriptionGroups);
 
   // 固定规则 → 分组规则 → 订阅原有规则
+
   config.rules = rulesToPrepend.concat(
     oldRules.filter(rule =>
       !rulesToPrepend.includes(rule) &&
