@@ -63,66 +63,66 @@ rule-providers:
   Claude:
     type: http
     behavior: classical
-    format: text
+    format: yaml
     interval: 86400
-    url: https://raw.githubusercontent.com/msew11/clash-config/refs/heads/main/Claude.list
-    path: ./ruleset/Claude.list
+    url: https://magicrule.pages.dev/data/_shared/artifacts/Anthropic_classical_e8dc18b70475045a.yaml
+    path: ./ruleset/Claude.yaml
   OpenAI:
     type: http
     behavior: classical
-    format: text
+    format: yaml
     interval: 86400
-    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Clash/OpenAI/OpenAI.list
-    path: ./ruleset/OpenAI.list
+    url: https://magicrule.pages.dev/data/_shared/artifacts/OpenAI_classical_cda01886e7b2ee62.yaml
+    path: ./ruleset/OpenAI.yaml
   Gemini:
     type: http
     behavior: classical
-    format: text
+    format: yaml
     interval: 86400
-    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Clash/Gemini/Gemini.list
-    path: ./ruleset/Gemini.list
+    url: https://magicrule.pages.dev/data/_shared/artifacts/Gemini_classical_5cce94bda31ad8d5.yaml
+    path: ./ruleset/Gemini.yaml
   Google:
     type: http
     behavior: classical
-    format: text
+    format: yaml
     interval: 86400
-    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Clash/Google/Google.list
-    path: ./ruleset/Google.list
+    url: https://magicrule.pages.dev/data/_shared/artifacts/Google_classical_fe2edb12daf1b32f.yaml
+    path: ./ruleset/Google.yaml
   GitHub:
     type: http
     behavior: classical
-    format: text
+    format: yaml
     interval: 86400
-    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Clash/GitHub/GitHub.list
-    path: ./ruleset/GitHub.list
+    url: https://magicrule.pages.dev/data/_shared/artifacts/GitHub_classical_66f5a463ca33f147.yaml
+    path: ./ruleset/GitHub.yaml
   Twitter:
     type: http
     behavior: classical
-    format: text
+    format: yaml
     interval: 86400
-    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Clash/Twitter/Twitter.list
-    path: ./ruleset/Twitter.list
+    url: https://magicrule.pages.dev/data/_shared/artifacts/Twitter_classical_d405159ccf6c8682.yaml
+    path: ./ruleset/Twitter.yaml
   YouTube:
     type: http
     behavior: classical
-    format: text
+    format: yaml
     interval: 86400
-    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Clash/YouTube/YouTube.list
-    path: ./ruleset/YouTube.list
+    url: https://magicrule.pages.dev/data/_shared/artifacts/YouTube_classical_59b6d0fe3b15c19e.yaml
+    path: ./ruleset/YouTube.yaml
   Twitch:
     type: http
     behavior: classical
-    format: text
+    format: yaml
     interval: 86400
-    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Clash/Twitch/Twitch.list
-    path: ./ruleset/Twitch.list
+    url: https://magicrule.pages.dev/data/_shared/artifacts/Twitch_classical_eb9925a7faea684e.yaml
+    path: ./ruleset/Twitch.yaml
   Cloudflare:
     type: http
     behavior: classical
-    format: text
+    format: yaml
     interval: 86400
-    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Loon/Cloudflare/Cloudflare.list
-    path: ./ruleset/Cloudflare.list
+    url: https://magicrule.pages.dev/data/_shared/artifacts/Cloudflare_classical_896dbe0a45adbef2.yaml
+    path: ./ruleset/Cloudflare.yaml
 
 proxy-providers:
   ClaudeVPS:

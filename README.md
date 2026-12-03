@@ -58,13 +58,13 @@ Mihomo 的 `ClaudeVPS` 集合只请求 `http://127.0.0.1:8765/providers/ClaudeVP
 
 修改这些文件后，在订阅页点「重新激活订阅」。
 
-## 自定义分流已对齐
+## Clash Verge 与 Shadowrocket 的分流
 
-以 `clash-verge/profile-routing.js` 的分组规则顺序和 `profile-merge.yaml` 的规则集 URL 为准，`shadowrocket/claude-vps.conf` 的置顶规则为：
+Clash Verge 的 9 个 HTTP 规则集使用 MagicRule 的 YAML 文件。Google Play 由 Google 规则覆盖，不单独分流。Shadowrocket 仍使用原规则源，`shadowrocket/claude-vps.conf` 的置顶规则为：
 
 1. `niumatoken.com`、`niumacode.cc` → `🐎 牛马`。
 2. Twitter、YouTube、Twitch 三个远程规则集 → `🌐 外网影音`，优先于后面的 Google 等通用规则。
-3. Claude、OpenAI、Gemini、Google、GitHub 五个远程规则集，保持与 Clash 相同的顺序及 URL → 小火箭现有 `Claude-VPS` 组（Clash 中名为 `☀️ Claude-VPS`）。
+3. Claude、OpenAI、Gemini、Google、GitHub → 小火箭现有 `Claude-VPS` 组（Clash 中名为 `☀️ Claude-VPS`）。
 
 VPS 节点筛选也接受 Clash 脚本支持的可选 `🇺🇸 ` 名称前缀；小火箭仍默认 REJECT，需手动选节点。其后保留原版默认规则，不迁移机场专属组或兜底配置。
 
@@ -72,6 +72,6 @@ VPS 节点筛选也接受 Clash 脚本支持的可选 `🇺🇸 ` 名称前缀�
 
 ## 历史快照验证
 
-- 小火箭与 Clash 对齐的仅是数条公开分流规则的顺序和规则集 URL；本机专属规则、Clash 的 DNS 策略和机场策略组不迁入手机。
+- 两端保留相同的分组规则顺序，但规则源不同；本机专属规则、Clash 的 DNS 策略和机场策略组不迁入手机。
 
 当前影音分流另做静态配置与远程规则匹配检查；手机上的导入、分组排序、手动选择及实际出口仍需在 Shadowrocket 中验证。
