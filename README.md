@@ -60,7 +60,7 @@ Mihomo 的 `ClaudeVPS` 集合只请求 `http://127.0.0.1:8765/providers/ClaudeVP
 
 ## Clash Verge 与 Shadowrocket 的分流
 
-Clash Verge 的 9 个 HTTP 规则集使用 MagicRule 的 YAML 文件。Google Play 由 Google 规则覆盖，不单独分流。Shadowrocket 仍使用原规则源，`shadowrocket/claude-vps.conf` 的置顶规则为：
+Clash Verge 使用 MagicRule 的 Mihomo YAML；Shadowrocket 直接使用 MagicRule 的 8 份原生 `.list`，不再维护转换快照。Google Play 由 Google 规则覆盖，不单独分流。`shadowrocket/claude-vps.conf` 的置顶规则为：
 
 1. `niumatoken.com`、`niumacode.cc` → `🐎 牛马`。
 2. Twitter、YouTube、Twitch 三个远程规则集 → `🌐 外网影音`，优先于后面的 Google 等通用规则。
@@ -72,6 +72,6 @@ VPS 节点筛选也接受 Clash 脚本支持的可选 `🇺🇸 ` 名称前缀�
 
 ## 历史快照验证
 
-- 两端保留相同的分组规则顺序，但规则源不同；本机专属规则、Clash 的 DNS 策略和机场策略组不迁入手机。
+- 两端保留相同的分组规则顺序；本机专属规则、Clash 的 DNS 策略和机场策略组不迁入手机。
 
 当前影音分流另做静态配置与远程规则匹配检查；手机上的导入、分组排序、手动选择及实际出口仍需在 Shadowrocket 中验证。
